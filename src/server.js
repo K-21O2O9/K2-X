@@ -18,6 +18,11 @@ const PORT=Number(process.env.PORT)||3000;
 const HOST=process.env.HOST||'0.0.0.0';
 
 try{
+  const roleCheck=await db.query("SELECT current_user AS role, COALESCE((SELECT rolbypassrls FROM pg_catalog.pg_roles WHERE rolname=current_user), true) AS bypassrls");
+  const runtimeRole=roleCheck.rows?.[0];
+  if(runtimeRole?.role!=='k2x_runtime' || runtimeRole?.bypassrls!==false){
+    throw new Error('Refusing startup: DATABASE_URL must use the non-BYPASSRLS k2x_runtime role.');
+  }
   await initializeDatabase();
   const app=await createApp();
   app.locals.db=db;
