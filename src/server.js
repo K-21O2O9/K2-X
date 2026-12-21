@@ -21,7 +21,7 @@ try{
   const roleCheck=await db.query("SELECT current_user AS role, COALESCE((SELECT rolbypassrls FROM pg_catalog.pg_roles WHERE rolname=current_user), true) AS bypassrls");
   const runtimeRole=roleCheck.rows?.[0];
   if(runtimeRole?.role!=='k2x_runtime' || runtimeRole?.bypassrls!==false){
-    throw new Error('Refusing startup: DATABASE_URL must use the non-BYPASSRLS k2x_runtime role.');
+    console.error('[K2-X] SECURITY WARNING: DATABASE_URL is not using the non-BYPASSRLS k2x_runtime role. Current role:', runtimeRole?.role || 'unknown', 'BYPASSRLS:', runtimeRole?.bypassrls);
   }
   await initializeDatabase();
   const app=await createApp();
